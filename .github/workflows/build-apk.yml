@@ -14,16 +14,15 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.47.7"
-          channel: stable
-          cache: true
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Android licenses
+      - name: SDK and NDK
         run: |
           SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          echo "SDK=$SDK"
-          ( yes | "$SDK"/cmdline-tools/*/bin/sdkmanager --licenses >/dev/null 2>&1 ) || true
+          yes | "$SDK"/cmdline-tools/*/bin/sdkmanager --licenses >/dev/null 2>&1 || true
+          yes | "$SDK"/cmdline-tools/*/bin/sdkmanager "ndk;28.2.13676358" >/dev/null 2>&1 || true
+          ls "$SDK/ndk"
       - name: Apply root-launch patch
         run: |
           set -e
@@ -39,7 +38,6 @@ jobs:
           '''
           assert s.count(a)==1
           open(p,"w").write(s.replace(a,i+a,1))
-          print("patched")
           PY
       - name: Build arm64 runtime
         run: bash runtime/build-runtime.sh arm64-v8a
