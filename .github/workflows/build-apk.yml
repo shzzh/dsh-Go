@@ -21,7 +21,6 @@ jobs:
         run: |
           curl -sSLo /tmp/ndk.zip https://dl.google.com/android/repository/android-ndk-r28c-linux.zip
           unzip -q /tmp/ndk.zip -d /opt
-          grep Pkg.Revision /opt/android-ndk-r28c/source.properties
           echo "ANDROID_NDK_HOME=/opt/android-ndk-r28c" >> "$GITHUB_ENV"
       - name: Apply root-launch patch
         run: |
@@ -32,8 +31,7 @@ jobs:
           a="        readyReported = false\n"
           i='''        if (java.io.File(context.filesDir, "root-launch").exists()) {
               val c = builder.command()
-              builder.command(listOf("su", "-c", c.joinToString(" ") { "'" + it.replace("'", "'\\''") + "'" }))
-              env.clear()
+              builder.command(listOf("/system/bin/su", "-c", c.joinToString(" ") { "'" + it.replace("'", "'\\''") + "'" }))
           }
           '''
           assert s.count(a)==1
