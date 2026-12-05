@@ -19,7 +19,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - uses: android-actions/setup-android@v3
+      - name: Android licenses
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "SDK=$SDK"
+          ( yes | "$SDK"/cmdline-tools/*/bin/sdkmanager --licenses >/dev/null 2>&1 ) || true
       - name: Apply root-launch patch
         run: |
           set -e
@@ -28,17 +32,15 @@ jobs:
           s=open(p).read()
           a="        readyReported = false\n"
           i='''        if (java.io.File(context.filesDir, "root-launch").exists()) {
-            val c = builder.command()
-            builder.command(listOf("su", "-c", c.joinToString(" ") { "'" + it.replace("'", "'\\''") + "'" }))
-            env.clear()
+              val c = builder.command()
+              builder.command(listOf("su", "-c", c.joinToString(" ") { "'" + it.replace("'", "'\\''") + "'" }))
+              env.clear()
           }
-
           '''
           assert s.count(a)==1
           open(p,"w").write(s.replace(a,i+a,1))
           print("patched")
           PY
-          grep -n root-launch app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/DshProcess.kt
       - name: Build arm64 runtime
         run: bash runtime/build-runtime.sh arm64-v8a
       - name: Build APK
