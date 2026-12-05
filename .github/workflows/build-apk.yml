@@ -17,12 +17,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: SDK and NDK
+      - name: NDK
         run: |
-          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          yes | "$SDK"/cmdline-tools/*/bin/sdkmanager --licenses >/dev/null 2>&1 || true
-          yes | "$SDK"/cmdline-tools/*/bin/sdkmanager "ndk;28.2.13676358" >/dev/null 2>&1 || true
-          ls "$SDK/ndk"
+          curl -sSLo /tmp/ndk.zip https://dl.google.com/android/repository/android-ndk-r28c-linux.zip
+          unzip -q /tmp/ndk.zip -d /opt
+          grep Pkg.Revision /opt/android-ndk-r28c/source.properties
+          echo "ANDROID_NDK_HOME=/opt/android-ndk-r28c" >> "$GITHUB_ENV"
       - name: Apply root-launch patch
         run: |
           set -e
